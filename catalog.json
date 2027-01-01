@@ -71,6 +71,27 @@
         "units": 999,
         "steps": 4
       }
+    },
+    {
+      "id": "pattern-islands",
+      "title": "Patterns · Узоры",
+      "releaseId": "b88692ebb9c2ea3b116c8c4e02df55e8ea133be8614916c9b8fb71068fddde21",
+      "manifest": "https://raw.githubusercontent.com/ekza-space/logic-islands/561b470c2eb6d65649c2aa627f87881bfe9517ae/published/releases/b88692ebb9c2ea3b116c8c4e02df55e8ea133be8614916c9b8fb71068fddde21/manifest.json",
+      "mode": "frame",
+      "listed": true,
+      "app": {
+        "schemaVersion": 1,
+        "placements": [
+          "kids"
+        ],
+        "permissions": [
+          "save.self",
+          "progress.self",
+          "practice.append"
+        ],
+        "units": 999,
+        "steps": 5
+      }
     }
   ],
   "revokedReleaseIds": []
