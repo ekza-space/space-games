@@ -50,6 +50,27 @@
         "units": 12,
         "steps": 5
       }
+    },
+    {
+      "id": "memory-islands",
+      "title": "Match Pairs · Найди пары",
+      "releaseId": "c311eefa9e972a30a8a894ab998040f994d15220398b146c83183fccc3f79b53",
+      "manifest": "https://raw.githubusercontent.com/ekza-space/logic-islands/561b470c2eb6d65649c2aa627f87881bfe9517ae/published/releases/c311eefa9e972a30a8a894ab998040f994d15220398b146c83183fccc3f79b53/manifest.json",
+      "mode": "frame",
+      "listed": true,
+      "app": {
+        "schemaVersion": 1,
+        "placements": [
+          "kids"
+        ],
+        "permissions": [
+          "save.self",
+          "progress.self",
+          "practice.append"
+        ],
+        "units": 999,
+        "steps": 4
+      }
     }
   ],
   "revokedReleaseIds": []
