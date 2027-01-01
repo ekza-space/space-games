@@ -92,6 +92,27 @@
         "units": 999,
         "steps": 5
       }
+    },
+    {
+      "id": "moon-mail",
+      "title": "Лунная почта · Moon Mail",
+      "releaseId": "f05d14ee3ee752bc6596fb7d50b928eca8d35dc66ff4872f83de1b4bf966d917",
+      "manifest": "https://raw.githubusercontent.com/ekza-space/moon-mail/68b5934521d8da9d612723707a701cfa988467ed/published/releases/f05d14ee3ee752bc6596fb7d50b928eca8d35dc66ff4872f83de1b4bf966d917/manifest.json",
+      "mode": "frame",
+      "listed": true,
+      "app": {
+        "schemaVersion": 1,
+        "permissions": [
+          "save.self",
+          "progress.self",
+          "practice.append"
+        ],
+        "placements": [
+          "kids"
+        ],
+        "units": 12,
+        "steps": 1
+      }
     }
   ],
   "revokedReleaseIds": []
