@@ -63,6 +63,18 @@ Replace `42` with the pull request number. The review script checks that only a 
 
 Maintainers control publication through GitHub write permissions. Keep those permissions restricted. For enforced two-person review, protect `main` in GitHub and require an independent approval after the latest push. This repository's scripts check data locally. They never merge or grant permissions.
 
+## Stage a release offline
+
+Use a trusted local clone with a GitHub `origin` and an already committed game build. Pass the same pinned raw GitHub URL as in a public submission. Offline verification reads the two regular files from that exact commit, ignoring uncommitted changes. It never falls back to the network. The local origin setting cannot prove that the commit is public. Repeat the online checks before merging a public listing.
+
+```sh
+node submit.mjs --manifest "$MANIFEST" --local-repo ../nightshift
+node review.mjs --local-repo ../nightshift
+node mirror.mjs --repo ../nightshift --out ../space/dist/games/mirror
+```
+
+For a multi-repository catalog, use `review.mjs --candidate FILE` from the trusted baseline with `--local-repo` to check just the new submission. Verify and approve changes before mirroring. The mirror only includes listed releases from the specified GitHub origins. Repeat `--repo PATH` for additional games. If two clones share an origin, the first one supplies the files. It checks both digests, preserves revocations, stores HTML as `frame.html.b64` and publishes `ekza-space/space-games/main/catalog.json` last. Use a dedicated output directory. Delisting updates the index but leaves old files on disk.
+
 ## Withdraw or roll back
 
 Use a separate maintainer pull request. To delist a game, remove its entry. To revoke a build, also append its full `releaseId` to `revokedReleaseIds`. A historical build may be revoked after a replacement has already shipped. Preserve existing revocations. Inspect and verify this change with `node review.mjs --head "$head" --moderate`.
