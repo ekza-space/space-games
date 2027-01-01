@@ -23,15 +23,20 @@ async function publish(root, path, contents) {
   catch (error) { await unlink(stage); throw error; }
 }
 
-// The registry operator decides the clone and destination. Only entries from
-// its exact GitHub origin can be included. Publish the release index last.
+// Preserve catalog order and use the first clone for each explicit GitHub
+// origin. Verify each listed release once and publish the index last.
 export async function mirror(current, local, out) {
   format(current);
-  const entries = current.entries.filter(item => source(item.manifest) === local.repo);
+  const sources = new Map();
+  for (const clone of Array.isArray(local) ? local : [local]) {
+    if (!sources.has(clone.repo)) sources.set(clone.repo, clone.fetch);
+  }
+  if (!sources.size) throw new Error("Provide at least one local Git clone");
+  const entries = current.entries.filter(item => sources.has(source(item.manifest)));
   const root = resolve(out);
   await mkdir(root, { recursive: true });
   for (const entry of entries) {
-    const { bytes, artifact } = await verifyRelease(entry.manifest, entry, local.fetch);
+    const { bytes, artifact } = await verifyRelease(entry.manifest, entry, sources.get(source(entry.manifest)));
     const path = new URL(entry.manifest).pathname.slice(1);
     await publish(root, path.replace(/manifest\.json$/, "frame.html.b64"), artifact.toString("base64"));
     await publish(root, path, bytes);
@@ -42,11 +47,11 @@ export async function mirror(current, local, out) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const { values: { repo, out } } = parseArgs({ options: { repo: { type: "string" }, out: { type: "string" } } });
-    if (!repo || !out) throw new Error("Usage: node mirror.mjs --repo PATH --out PATH");
-    const local = localRepo(repo);
+    const { values: { repo, out } } = parseArgs({ options: { repo: { type: "string", multiple: true }, out: { type: "string" } } });
+    if (!repo?.length || !out) throw new Error("Usage: node mirror.mjs --repo PATH [--repo PATH ...] --out PATH");
+    const local = [...new Set(repo)].map(path => localRepo(path));
     const count = await mirror(await readCatalog(), local, out);
-    console.log("Mirrored", count, "verified release(s) from", local.repo, "to", out);
+    console.log("Mirrored", count, "verified release(s) to", out);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
