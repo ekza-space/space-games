@@ -1,5 +1,14 @@
 {
   "version": 1,
-  "entries": [],
+  "entries": [
+    {
+      "id": "nightshift",
+      "title": "Nightshift",
+      "releaseId": "a2e07f1166b79513c9073c99e68c24a7e1b0c3d9b858b5aff93a0b57878ed94a",
+      "manifest": "https://raw.githubusercontent.com/ekza-space/nightshift/70d3eb1dae342f2c7567a57423a1b3663b0fc1bb/published/releases/a2e07f1166b79513c9073c99e68c24a7e1b0c3d9b858b5aff93a0b57878ed94a/manifest.json",
+      "mode": "frame",
+      "listed": true
+    }
+  ],
   "revokedReleaseIds": []
 }
