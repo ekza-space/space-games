@@ -12,10 +12,23 @@
     {
       "id": "letter-isles",
       "title": "Letter Isles · Острова букв",
-      "releaseId": "3993aaf43eb6ed12f209126628ee8768d8f7ba51edad06edb0e650a7c2ca032e",
-      "manifest": "https://raw.githubusercontent.com/ekza-space/letter-isles/0fc23e425f87452579e4b7440586a0f97509714c/published/releases/3993aaf43eb6ed12f209126628ee8768d8f7ba51edad06edb0e650a7c2ca032e/manifest.json",
+      "releaseId": "3c1d3cb3b3b2b652fcd6f417e243ff9d632ebde3185c669ff414fb8fcadedc54",
+      "manifest": "https://raw.githubusercontent.com/ekza-space/letter-isles/4097d02a736fd3f1af3867c7b8bb8d52355e26f9/published/releases/3c1d3cb3b3b2b652fcd6f417e243ff9d632ebde3185c669ff414fb8fcadedc54/manifest.json",
       "mode": "frame",
-      "listed": true
+      "listed": true,
+      "app": {
+        "schemaVersion": 1,
+        "placements": [
+          "kids"
+        ],
+        "permissions": [
+          "save.self",
+          "progress.self",
+          "practice.append"
+        ],
+        "units": 59,
+        "steps": 4
+      }
     },
     {
       "id": "counting-islands",
