@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { diff, format, inspect, parse, propose } from "./registry.mjs";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { checkAppReview, diff, format, inspect, parse, propose, readApp } from "./registry.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
 const empty = { version: 1, entries: [], revokedReleaseIds: [] };
@@ -13,6 +16,10 @@ const bytes = JSON.stringify(doc) + "\n";
 const entry = { id: doc.id, title: doc.title, releaseId: sha(bytes), manifest, mode: "frame", listed: true };
 const added = propose(empty, entry);
 const update = { ...entry, releaseId: sha("new release"), manifest: manifest.replace("a".repeat(40), "b".repeat(40)) };
+const app = {
+  schemaVersion: 1, placements: ["kids"], permissions: ["save.self", "progress.self", "practice.append"],
+  units: 12, steps: 5,
+};
 
 function serve(body = bytes, html = frame) {
   return async (url, opts) => {
@@ -109,4 +116,51 @@ test("round-trip the catalog and reject duplicate keys, invalid UTF-8 and oversi
   assert.throws(() => parse(Buffer.from(text.replace("{", '{\n  "version": 1,'))), /two-space/);
   assert.throws(() => parse(Buffer.from([0xff])));
   assert.throws(() => parse(Buffer.alloc(256 * 1024 + 1)), /exceeds/);
+});
+
+test("learning app grants need fresh review for each release, including a routine update", () => {
+  const first = propose(empty, { ...entry, app });
+  assert.deepEqual(parse(Buffer.from(format(first))), first);
+  const next = propose(first, { ...update, app }, true);
+  for (const [before, after, id] of [[empty, first, entry.releaseId], [first, next, update.releaseId]]) {
+    const { changed } = diff(before, after);
+    assert.throws(() => checkAppReview(changed), /--review-app/);
+    assert.throws(() => checkAppReview(changed, sha("unrelated release")), /--review-app/);
+    assert.doesNotThrow(() => checkAppReview(changed, id));
+  }
+  assert.throws(() => checkAppReview(diff(first, next).changed, entry.releaseId), /--review-app/);
+  assert.throws(() => diff(added, first), /exactly one/);
+  assert.throws(() => diff(added, first, true), /Moderation/);
+  const noGrants = diff(first, propose(first, update, true)).changed;
+  assert.deepEqual(noGrants, [update]);
+  assert.doesNotThrow(() => checkAppReview(noGrants));
+  assert.throws(() => checkAppReview(noGrants, update.releaseId), /No app/);
+});
+
+test("grant schema rejects unknown powers, extra fields and invalid limits", () => {
+  for (const bad of [null, [], 0, false, "kids", {},
+    ...[
+      { schemaVersion: 2 }, { futureAccess: true }, { placements: ["kids", "other"] },
+      { placements: [] }, { placements: "kids" }, { permissions: ["save.self"] },
+      { permissions: [...app.permissions, "profile.read"] }, { permissions: ["save.self", "save.self", "progress.self"] },
+      { units: 0 }, { units: 1001 }, { units: 1.5 }, { steps: -1 }, { steps: 101 }, { steps: "5" },
+    ].map(fields => ({ ...app, ...fields })),
+  ]) assert.throws(() => propose(empty, { ...entry, app: bad }));
+  for (const [units, steps] of [[1, 1], [1000, 100]]) {
+    assert.doesNotThrow(() => propose(empty, { ...entry, app: { ...app, units, steps } }));
+  }
+});
+
+test("only the explicit local request file can supply grants", async t => {
+  const dir = await mkdtemp(join(tmpdir(), "ekza-request-"));
+  t.after(() => rm(dir, { force: true, recursive: true }));
+  const path = join(dir, "app.json");
+  await writeFile(path, JSON.stringify(app));
+  assert.deepEqual(await readApp(path), app);
+  await writeFile(path, JSON.stringify({ ...app, unrestricted: true }));
+  await assert.rejects(readApp(path), /fields/);
+  await writeFile(path, " ".repeat(4097));
+  await assert.rejects(readApp(path), /4 KiB/);
+  const submitted = await inspect(manifest, undefined, serve(JSON.stringify({ ...doc, app })));
+  assert.equal(submitted.app, undefined);
 });

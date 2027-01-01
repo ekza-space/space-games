@@ -33,8 +33,32 @@ export function source(url) {
   return match[1];
 }
 
+// Only this capability set is currently supported. The approved catalog entry,
+// never a self-asserted permission in a downloaded manifest, controls access.
+function appValid(app) {
+  fields(app, "schemaVersion placements permissions units steps");
+  check(app.schemaVersion === 1, "Unsupported app schema");
+  check(Array.isArray(app.placements) && app.placements.length === 1 &&
+    app.placements[0] === "kids", "Expected only the kids placement");
+  const permissions = ["save.self", "progress.self", "practice.append"];
+  check(Array.isArray(app.permissions) && app.permissions.length === permissions.length &&
+    permissions.every((permission, i) => app.permissions[i] === permission), "Unsupported app permissions");
+  check(Number.isInteger(app.units) && app.units >= 1 && app.units <= 1000, "Expected 1–1,000 units");
+  check(Number.isInteger(app.steps) && app.steps >= 1 && app.steps <= 100, "Expected 1–100 steps");
+}
+
+export async function readApp(file) {
+  const info = await stat(file);
+  check(info.isFile() && info.size <= 4096, "Expected an app JSON file up to 4 KiB");
+  const app = JSON.parse(decode(await readFile(file)));
+  appValid(app);
+  return app;
+}
+
 function entryValid(entry) {
-  fields(entry, "id listed manifest mode releaseId title");
+  const hasApp = Object.hasOwn(entry ?? {}, "app");
+  fields(entry, "id listed manifest mode releaseId title" + (hasApp ? " app" : ""));
+  if (hasApp) appValid(entry.app);
   metadata(entry);
   check(typeof entry.releaseId === "string" && hash.test(entry.releaseId), "Invalid release id");
   check(entry.mode === "frame" && entry.listed === true, "Only listed frame releases are allowed");
@@ -120,8 +144,17 @@ export function report(entry) {
   const { id, title, manifest, releaseId } = entry;
   console.log(id, JSON.stringify(title), releaseId);
   console.log("Source", manifest);
+  if (entry.app) console.log("Learning app permissions and course limits", JSON.stringify(entry.app));
   console.log("Preview", "https://space.ekza.io/play.html?" + new URLSearchParams({ release: releaseId, manifest }));
   console.log("Portal after approval", "https://space.ekza.io/space/1#game/" + id);
+}
+
+export function checkAppReview(entries, releaseId) {
+  const request = entries.find(entry => entry.app);
+  if (request) {
+    check(releaseId === request.releaseId,
+      "Review Kids content, saved data and all permissions for this release. Repeat with --review-app " + request.releaseId);
+  } else check(releaseId === undefined, "No app permissions requested for this submission");
 }
 
 // For public submissions the candidate must exactly reproduce one authorized

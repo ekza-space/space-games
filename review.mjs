@@ -1,7 +1,7 @@
 import { localRepo } from "./local-repo.mjs";
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
-import { diff, inspect, maxCatalog, parse, readCatalog, report } from "./registry.mjs";
+import { checkAppReview, diff, inspect, maxCatalog, parse, readCatalog, report } from "./registry.mjs";
 
 // Read the contributor's tree as inert data. No checkout or execution of PR code.
 function fromGit(head) {
@@ -16,11 +16,14 @@ function fromGit(head) {
 }
 
 try {
-  const { values: { candidate, head, moderate, "local-repo": local } } = parseArgs({
-    options: { "local-repo": { type: "string" }, candidate: { type: "string" }, head: { type: "string" }, moderate: { type: "boolean" } },
+  const { values: { candidate, head, moderate, "local-repo": local, "review-app": app } } = parseArgs({
+    options: {
+      "local-repo": { type: "string" }, candidate: { type: "string" }, head: { type: "string" },
+      moderate: { type: "boolean" }, "review-app": { type: "string" },
+    },
   });
-  if ((candidate && head) || (moderate && !candidate && !head)) {
-    throw new Error("Usage: node review.mjs [--head SHA | --candidate FILE] [--moderate] [--local-repo PATH]");
+  if ((candidate && head) || ((moderate || app !== undefined) && !candidate && !head)) {
+    throw new Error("Usage: node review.mjs [--head SHA | --candidate FILE] [--moderate | --review-app RELEASE_ID] [--local-repo PATH]");
   }
   let entries;
   if (candidate || head) {
@@ -30,6 +33,7 @@ try {
       const prior = before.entries.find(item => item.id === entry.id);
       if (prior) console.log("Replaces", prior.id, prior.releaseId, prior.manifest);
       else console.log("New game", entry.id);
+      if (prior?.app) console.log("Previous learning app permissions and course limits", JSON.stringify(prior.app));
     }
     for (const { id, releaseId } of removed) console.log("Remove", id, releaseId);
     for (const release of revoked) console.log("Revoke", release);
@@ -45,6 +49,7 @@ try {
     await inspect(entry.manifest, entry, fetcher);
     report(entry);
   }
+  if (candidate || head) checkAppReview(entries, app);
   console.log("Verified", entries.length, "release(s). Human approval is separate.");
 } catch (error) {
   console.error(error.message);

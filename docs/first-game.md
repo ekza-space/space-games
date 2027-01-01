@@ -10,7 +10,7 @@ Use Node.js 24, npm and Git. Run these commands in a new directory. The SDK come
 
 ```sh
 npm init -y
-npm install --save-dev https://raw.githubusercontent.com/ekza-space/space-game-sdk/v0.2.0/published/sdk/ekza-space-game-sdk-0.2.0.tgz
+npm install --save-dev https://raw.githubusercontent.com/ekza-space/space-game-sdk/v0.3.0/published/sdk/ekza-space-game-sdk-0.3.0.tgz
 npx ekza-game init --html
 npx ekza-game pack --html game.html --id starlight --title "Starlight" --out published
 ```
@@ -21,7 +21,7 @@ Build your own game before submitting. Edit the title, content and `id` in the s
 
 - Inline scripts, styles, assets and required credits in the HTML. The frame limit is 16 MiB. Space blocks external requests inside the game.
 - Leave the upper-left 52 CSS pixels plus the safe area clear for Space controls. Test keyboard, touch, pause and exit.
-- Use `connectGame` for language, exit and save data. Save up to 64 KiB of JSON. A new release has a separate local save. Expect missing data on other devices and in private browsing.
+- Use `connectGame` for language, exit and save data. Save up to 64 KiB of JSON. A standard release has a separate local save. Expect missing data on other devices and in private browsing. See [learning apps](../README.md#learning-apps-pilot) for the optional Kids submission and progress API.
 - Custom servers, new 3D gates and extra permissions need a separate integration. A listing alone grants none of them.
 
 ## 2. Pin your build

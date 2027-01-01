@@ -43,6 +43,36 @@ Use Node.js 24 and Git. The registry scripts only use Node built-ins.
    git push -u origin submit-moon-garden
    ```
 
+## Learning apps (pilot)
+
+To request Ekza Kids placement and learning features, add `app.json` in your game's repository. Use the [SDK frame bridge](https://github.com/ekza-space/space-game-sdk#learning-apps-pilot) to send a small progress summary with your save and a practice record after each completed lesson.
+
+```json
+{
+  "schemaVersion": 1,
+  "placements": ["kids"],
+  "permissions": ["save.self", "progress.self", "practice.append"],
+  "units": 12,
+  "steps": 5
+}
+```
+
+Set `units` to the number of lessons (1–1,000) and `steps` to the number of questions per lesson (1–100). The pilot supports exactly the placement and permissions above, in the order shown. Keep the file within 4 KiB. No additional keys are accepted.
+
+| Permission | Purpose |
+| --- | --- |
+| `save.self` | Resume the current player's snapshot for this app |
+| `progress.self` | Display completed units and a short localized hint in Space |
+| `practice.append` | Record a finished attempt with its UUID, lesson slug and correct answer count |
+
+Submit from your catalog fork with the pinned manifest URL and local request file.
+
+```sh
+node submit.mjs --manifest "$MANIFEST" --app ../my-game/app.json
+```
+
+The script copies the validated request into the proposed catalog entry. For each new build use `--update --app ../my-game/app.json`. Omitting `--app` drops the placement and permissions on update. Changing an approved entry's permissions in place is forbidden. Document the data stored, how an earlier save is handled and the supported languages in your pull request. Never include personal data in a hint or a lesson ID. Keep the app playable with local saves only. Guest sessions and standalone previews cannot rely on cloud storage.
+
 ## Review and publish
 
 Treat submitted code and game content as untrusted. Run the checks from a clean, trusted clone of **this registry**, using the current `main` as the baseline. Fetch the pull request as data. Leave its code unchecked out.
@@ -61,7 +91,14 @@ Replace `42` with the pull request number. The review script checks that only a 
 - Match the author and repository to the game. Check for impersonation, misleading titles and ID reuse, including prior delistings. Check the history and asset licences.
 - Inspect source and reproduce the release in an isolated environment. Compare the digest. A matching checksum identifies bytes and says nothing about content or behaviour.
 - Open the printed preview in a clean browser profile. Test desktop and touch controls, pause, exit, saves, and behaviour without optional host features. Check content, privacy, performance and console errors.
+- For a Kids request, check age suitability, links, tracking, data minimization, save compatibility and the claimed course limits. Confirm that each requested permission is necessary. For updates, compare the old and new permissions and check that the publisher still owns the repository.
 - Request changes or approve the exact head SHA. If either the pull request or `main` changes, rerun review. A maintainer merges the approved catalog change on GitHub. Verify the printed portal link after the catalog cache refreshes.
+
+For a new or updated learning app, the check prints the scope and stops for explicit review. After reviewing the exact release, repeat the check using its 64-character manifest digest for `RELEASE_ID`. A full catalog audit without a candidate still works without this flag.
+
+```sh
+node review.mjs --head "$head" --review-app "$RELEASE_ID"
+```
 
 Maintainers control publication through GitHub write permissions. Keep those permissions restricted. For enforced two-person review, protect `main` in GitHub and require an independent approval after the latest push. This repository's scripts check data locally. They never merge or grant permissions.
 
