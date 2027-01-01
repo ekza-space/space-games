@@ -13,6 +13,8 @@ This repository is the public review queue and catalog for independently publish
 
 ## Submit a game
 
+**[Build and submit your first game](docs/first-game.md)** walks through the Starlight sample, a new listing, verification, updates and troubleshooting. [Play the first approved game](https://space.ekza.io/space/1#nightshift) or [inspect its release](https://github.com/ekza-space/nightshift/tree/v1.0.0).
+
 Use Node.js 24 and Git. The registry scripts only use Node built-ins.
 
 1. In your own repository, follow the [Game SDK guide](https://github.com/ekza-space/space-game-sdk). Build a game that implements the Space message protocol. The SDK's `pack` command packages an existing HTML game. Its `build` command also supports React Three Fiber games.
@@ -79,7 +81,7 @@ For a multi-repository catalog, use `review.mjs --candidate FILE` from the trust
 
 Use a separate maintainer pull request. To delist a game, remove its entry. To revoke a build, also append its full `releaseId` to `revokedReleaseIds`. A historical build may be revoked after a replacement has already shipped. Preserve existing revocations. Inspect and verify this change with `node review.mjs --head "$head" --moderate`.
 
-To roll back to a known good, unrevoked build, submit the older pinned manifest with `--update` and review it normally. If the current build may harm players, revoke it first and then submit the good build as a fresh listing. A catalog action only affects clients that consult this registry on a subsequent load. It cannot remove published files, stop an active game or recall copies elsewhere.
+To roll back to a known good, unrevoked build, submit the older pinned manifest with `--update` and review it normally. If the current build may harm players, revoke it first and then submit the good build as a fresh listing. A catalog action only affects clients that consult this registry on a subsequent load. It cannot remove published files, stop an active game or recall copies elsewhere. This catalog covers the community shelf, its game links and the Nightshift portal. Standalone previews and manually placed room experiences have a [separate loading policy](https://github.com/ekza-space/space/blob/main/docs/experiences.md).
 
 ## Release contract
 
