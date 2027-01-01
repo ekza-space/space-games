@@ -1,0 +1,81 @@
+# Ekza Space games
+
+[Play in Space](https://space.ekza.io/space/1#games) · [Game SDK](https://github.com/ekza-space/space-game-sdk) · [Nightshift source](https://github.com/ekza-space/nightshift) · [Submit a pull request](https://github.com/ekza-space/space-games/compare)
+
+This repository is the public review queue and catalog for independently published games. Each listing points to an exact build in the author's repository. Space reads [catalog.json](catalog.json) from `main` and runs the approved game in an isolated iframe. Publishing a new listing or updating one takes a catalog merge. Neither operation requires a Space client rebuild.
+
+| Step | Who | Result |
+| --- | --- | --- |
+| Build | Author | A self-contained game and its manifest at an immutable Git commit |
+| Submit | Author | A pull request changing one listing in `catalog.json` |
+| Review | Maintainer | Verified files, a browser playtest and a decision on that specific revision |
+| Publish | Maintainer | Merge the reviewed revision into `main`. The catalog refresh makes it discoverable at `#game/<id>`. |
+
+## Submit a game
+
+Use Node.js 24 and Git. The registry scripts only use Node built-ins.
+
+1. In your own repository, follow the [Game SDK guide](https://github.com/ekza-space/space-game-sdk). Build a game that implements the Space message protocol. The SDK's `pack` command packages an existing HTML game. Its `build` command also supports React Three Fiber games.
+
+   ```sh
+   npx ekza-game pack --html build/index.html --id moon-garden --title "Moon Garden" --out published
+   ```
+
+2. Commit and push the release directory to your public GitHub repository. Include the source, reproduction instructions and applicable credits or licences there. Copy the full commit SHA with `git rev-parse HEAD`. You will need the raw URL of `published/releases/<releaseId>/manifest.json` at that commit. Keep the release reachable after publishing updates.
+
+3. Fork this catalog, clone your fork and create a branch. Replace the placeholders below with the real repository, commit and release digest.
+
+   ```sh
+   git switch -c submit-moon-garden
+   node submit.mjs --manifest 'https://raw.githubusercontent.com/OWNER/REPO/COMMIT/published/releases/RELEASE/manifest.json'
+   git diff -- catalog.json
+   ```
+
+   The script checks the manifest and frame, prints a preview URL and prepares only `catalog.json`. Open the preview in a fresh browser profile, check startup and controls, then exit. Run the same command with `--update` when replacing your game's current release. Keep its ID and source repository.
+
+4. Commit the catalog, push your branch to your fork and [open a pull request](https://github.com/ekza-space/space-games/compare). Include the preview, controls, source, licences and changes for the reviewer. An open pull request does not put a game into Space.
+
+   ```sh
+   git add catalog.json
+   git commit -m "List Moon Garden"
+   git push -u origin submit-moon-garden
+   ```
+
+## Review and publish
+
+Treat submitted code and game content as untrusted. Run the checks from a clean, trusted clone of **this registry**, using the current `main` as the baseline. Fetch the pull request as data. Leave its code unchecked out.
+
+```sh
+git switch main
+git pull --ff-only origin main
+git fetch --no-tags origin refs/pull/42/head
+head=$(git rev-parse FETCH_HEAD)
+echo "$head"
+node review.mjs --head "$head"
+```
+
+Replace `42` with the pull request number. The review script checks that only a regular `catalog.json` file changed, compares the proposed listing with the current catalog and verifies the release bytes. For a local draft, `node review.mjs --candidate path/to/draft.json` checks the JSON change alone. `node review.mjs` audits all currently listed releases. `node --test` runs offline tests.
+
+- Match the author and repository to the game. Check for impersonation, misleading titles and ID reuse, including prior delistings. Check the history and asset licences.
+- Inspect source and reproduce the release in an isolated environment. Compare the digest. A matching checksum identifies bytes and says nothing about content or behaviour.
+- Open the printed preview in a clean browser profile. Test desktop and touch controls, pause, exit, saves, and behaviour without optional host features. Check content, privacy, performance and console errors.
+- Request changes or approve the exact head SHA. If either the pull request or `main` changes, rerun review. A maintainer merges the approved catalog change on GitHub. Verify the printed portal link after the catalog cache refreshes.
+
+Maintainers control publication through GitHub write permissions. Keep those permissions restricted. For enforced two-person review, protect `main` in GitHub and require an independent approval after the latest push. This repository's scripts check data locally. They never merge or grant permissions.
+
+## Withdraw or roll back
+
+Use a separate maintainer pull request. To delist a game, remove its entry. To revoke a build, also append its full `releaseId` to `revokedReleaseIds`. A historical build may be revoked after a replacement has already shipped. Preserve existing revocations. Inspect and verify this change with `node review.mjs --head "$head" --moderate`.
+
+To roll back to a known good, unrevoked build, submit the older pinned manifest with `--update` and review it normally. If the current build may harm players, revoke it first and then submit the good build as a fresh listing. A catalog action only affects clients that consult this registry on a subsequent load. It cannot remove published files, stop an active game or recall copies elsewhere.
+
+## Release contract
+
+- Catalog version 1 allows one listed `frame` entry per ID. The ID is 1–48 lowercase ASCII letters, digits or hyphens, beginning with a letter or digit. Titles are trimmed and limited to 80 UTF-16 code units. The `nightshift` ID is reserved for `ekza-space/nightshift`.
+- Use `https://raw.githubusercontent.com/OWNER/REPO/FULL_COMMIT_SHA/.../manifest.json` up to 512 characters. Use a lowercase 40-character commit SHA, plain directory names without leading dots, and no query, fragment, credentials or redirects.
+- The release ID is the lowercase SHA-256 of the exact protocol 1 manifest bytes, including whitespace. The manifest names `frame.html` or `./frame.html` in the same directory and pins its SHA-256. The registry accepts a 32 KiB manifest and a 16 MiB frame at most. Keep assets, styles and code inside the frame.
+- The catalog grants no native script execution or access to account credentials. Host capabilities are controlled by Space separately. The review tools do not run game code or use GitHub credentials when downloading release files.
+
+## Licence
+
+The registry code and documentation use the [MIT licence](LICENSE). Each game and its assets retain their own licences.
