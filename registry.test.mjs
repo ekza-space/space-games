@@ -164,3 +164,23 @@ test("only the explicit local request file can supply grants", async t => {
   const submitted = await inspect(manifest, undefined, serve(JSON.stringify({ ...doc, app })));
   assert.equal(submitted.app, undefined);
 });
+
+test("permanent Kids doors require the right publisher, grants and compatible limits", () => {
+  for (const [id, source, units, steps] of [
+    ["letter-isles", "letter-isles", 59, 4],
+    ["counting-islands", "counting-islands", 12, 5],
+    ["memory-islands", "logic-islands", 999, 4],
+    ["pattern-islands", "logic-islands", 999, 5],
+  ]) {
+    const grant = { ...app, units, steps };
+    const game = { ...entry, id, manifest: manifest.replace("owner/game", "ekza-space/" + source) };
+    assert.doesNotThrow(() => propose(empty, { ...game, app: grant }));
+    assert.throws(() => propose(empty, { ...game, manifest, app: grant }), /Reserved Kids/);
+    assert.throws(() => propose(empty, game), /reviewed learning app/);
+    for (const change of [{ steps: 2 }, { units: 10 }]) {
+      assert.throws(() => propose(empty, { ...game, app: { ...grant, ...change } }), /limits/);
+    }
+  }
+  const arena = { ...entry, id: "nightshift", manifest: manifest.replace("owner/game", "ekza-space/nightshift") };
+  assert.throws(() => propose(empty, { ...arena, app }), /Nightshift/);
+});

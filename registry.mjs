@@ -55,6 +55,15 @@ export async function readApp(file) {
   return app;
 }
 
+// These four IDs are also used by permanent 3D doors and local save imports.
+// Other reviewed apps appear in the lesson shelf without a code change.
+const doors = new Map([
+  ["letter-isles", ["ekza-space/letter-isles", 59, 4]],
+  ["counting-islands", ["ekza-space/counting-islands", 12, 5]],
+  ["memory-islands", ["ekza-space/logic-islands", 999, 4]],
+  ["pattern-islands", ["ekza-space/logic-islands", 999, 5]],
+]);
+
 function entryValid(entry) {
   const hasApp = Object.hasOwn(entry ?? {}, "app");
   fields(entry, "id listed manifest mode releaseId title" + (hasApp ? " app" : ""));
@@ -63,6 +72,12 @@ function entryValid(entry) {
   check(typeof entry.releaseId === "string" && hash.test(entry.releaseId), "Invalid release id");
   check(entry.mode === "frame" && entry.listed === true, "Only listed frame releases are allowed");
   const repo = source(entry.manifest);
+  const door = doors.get(entry.id);
+  if (door) {
+    check(repo === door[0], "Reserved Kids source");
+    if (hasApp) check(entry.app.units === door[1] && entry.app.steps === door[2], "Incompatible Kids course limits");
+  }
+  check(entry.id !== "nightshift" || !hasApp, "Nightshift cannot request Kids access");
   check(entry.id !== "nightshift" || repo === "ekza-space/nightshift", "Reserved Nightshift source");
 }
 
@@ -161,6 +176,7 @@ export function checkAppReview(entries, releaseId) {
 // upsert. Removals and revocations are separate maintainer actions.
 export function propose(current, entry, update) {
   entryValid(entry);
+  check(!doors.has(entry.id) || entry.app, "Permanent Kids doors require a reviewed learning app");
   const entries = current.entries.slice();
   const index = entries.findIndex(item => item.id === entry.id);
   if (index < 0) {

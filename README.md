@@ -45,6 +45,17 @@ Use Node.js 24 and Git. The registry scripts only use Node built-ins.
 
 ## Learning apps (pilot)
 
+All reviewed learning apps can appear in My lessons. Four IDs also have dedicated 3D doors. Keep these sources and course limits stable across updates. A replacement needs the same permissions and a new release review.
+
+| Game ID | Source | Units | Steps |
+| --- | --- | ---: | ---: |
+| `letter-isles` | [Letter Isles](https://github.com/ekza-space/letter-isles) | 59 | 4 |
+| `counting-islands` | [Counting Islands](https://github.com/ekza-space/counting-islands) | 12 | 5 |
+| `memory-islands` | [Logic Islands](https://github.com/ekza-space/logic-islands) | 999 | 4 |
+| `pattern-islands` | [Logic Islands](https://github.com/ekza-space/logic-islands) | 999 | 5 |
+
+For the two replayable games, 999 is the cap on displayed victories. They have separate IDs, checkpoints and practice history even though they share a repository.
+
 To request Ekza Kids placement and learning features, add `app.json` in your game's repository. Use the [SDK frame bridge](https://github.com/ekza-space/space-game-sdk#learning-apps-pilot) to send a small progress summary with your save and a practice record after each completed lesson.
 
 ```json
