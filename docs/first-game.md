@@ -2,7 +2,7 @@
 
 [Play Nightshift](https://space.ekza.io/space/1#nightshift) · [See the approved catalog](../catalog.json) · [Read the SDK API](https://github.com/ekza-space/space-game-sdk#first-html-game)
 
-You own the game repository. This repository owns the listing. The Space client reads the listing when a player opens **Map → Games**. You can ship a standard game without changing the client or running a server.
+Submit through [Ekza Hub](https://hub.ekza.io/developers) or a GitHub pull request. You own the game repository. This repository owns the listing. The Space client reads the listing when a player opens **Map → Games**. You can ship a standard game without changing the client or running a server.
 
 ## 1. Try the HTML starter
 
@@ -28,6 +28,8 @@ Build your own game before submitting. Edit the title, content and `id` in the s
 
 The example uses a new Git repository. Create an empty, public repository on GitHub and replace `OWNER` and `REPO` below. Include your sources, reproduction steps and licences. Only commit files you intend to publish.
 
+For Hub, **before committing the release**, sign in to [Game submissions](https://hub.ekza.io/developers) and choose **New submission → Download**. Save `ekza-hub.json` in your repository root. It contains your public publisher ID. Hub checks this file in the release commit and on the default branch. The example pushes the same commit to both. Skip the file for a pull request.
+
 ```sh
 OWNER=your-github-name
 REPO=moon-garden
@@ -36,6 +38,7 @@ RELEASE=$(basename "$(dirname "$MANIFEST")")
 git init -b main
 printf 'node_modules/\n' >> .gitignore
 printf 'published/releases/** -text\n' >> .gitattributes
+if [ -f ekza-hub.json ]; then git add ekza-hub.json; fi
 git add .gitignore .gitattributes game.html package.json package-lock.json "published/releases/$RELEASE"
 git diff --cached --stat
 git commit -m "Publish Moon Garden"
@@ -50,6 +53,17 @@ The Git commit identifies the source revision. The release ID is the digest of t
 
 ## 3. Submit one listing
 
+### Ekza Hub
+
+1. Paste the printed URL into **GitHub link to manifest.json** in [New submission](https://hub.ekza.io/developers). A GitHub permalink copied by opening the file and pressing **Y** works too.
+2. Describe the goal, keyboard and touch controls and what the reviewer should test in 10–1,200 characters. Keep credentials and personal details out of the notes.
+3. For an educational game, select **Also submit to Ekza Kids**. Enter the number of lessons (1–1,000) and questions per lesson (1–100) matching your SDK integration. See the [learning permissions](../README.md#learning-apps-pilot). Hub creates the request from these fields.
+4. Send the build for review. Find it under **My submissions** and open **Test build** to play the pinned release. Continue to step 4 below.
+
+### GitHub pull request
+
+Use this route if your game is already maintained through Git or you prefer to propose a catalog change directly. Submit each release through just one route.
+
 [Fork the catalog](https://github.com/ekza-space/space-games/fork). In the same shell, with your fork under `$OWNER`, run
 
 ```sh
@@ -61,7 +75,7 @@ node submit.mjs --manifest "$URL"
 git diff -- catalog.json
 ```
 
-Open the printed preview in a fresh browser profile. Test playing, saving and returning. You can verify your build before opening a PR. The preview does not grant access to the Nightshift arena.
+For a Kids request, add `--app ../moon-garden/app.json` to the submit command, using the path to your [permission request](../README.md#learning-apps-pilot). Open the printed preview in a fresh browser profile. Test playing, saving and returning. You can verify your build before opening a PR. The preview does not grant access to the Nightshift arena.
 
 ```sh
 git add catalog.json
@@ -73,13 +87,16 @@ git push -u origin submit-moon-garden
 
 ## 4. Review and launch
 
-A maintainer uses the [review checklist](../README.md#review-and-publish) from a trusted checkout. They verify the exact PR head, reproduce the build, inspect content and licences, play it and decide whether to merge. A proposal remains unpublished until that merge. GitHub repository permissions control who can merge.
+The reviewer follows the [review checklist](../README.md#review-and-publish) for the exact release, including a playtest, source and licence checks. In Hub, **Approve & publish** writes the verified listing to the catalog. For a pull request, a maintainer merges the approved change. A pending review is visible only to the author and admins in Hub. The game repository itself is public.
 
-After the merge, open **Map → Games** or visit `https://space.ekza.io/space/1#game/moon-garden` with your ID. The visible shelf refreshes every 90 seconds and on focus. GitHub caches can delay propagation. Space checks the catalog and both digests again at launch. Open **⋯** to confirm the repository and release.
+Once published, open **Map → Games** or visit `https://space.ekza.io/space/1#game/moon-garden` with your ID. The visible shelf refreshes every 90 seconds and on focus. GitHub caches can delay propagation. Space checks the catalog and both digests again at launch. Open **⋯** to confirm the repository and release.
 
 ## 5. Update or withdraw
 
-For a new version, keep the same ID and source repository, produce a new release directory, commit and push. Start from the latest catalog on a fresh branch and run `node submit.mjs --manifest "$URL" --update` with the new URL. Repeat the review. Keep previously published release files available.
+For a new version, keep the same ID and source repository, produce a new release directory, commit and push. Preserve the previous release files. Every replacement needs another review.
+
+- **Hub** — Open **My submissions** under the same account. Select **Withdraw** to cancel a pending submission. If a reviewer asked for changes, read the feedback and fix the game. Choose **Submit a new build** on the returned or published submission, then paste the new pinned manifest URL. Keep `ekza-hub.json` and the approved Kids settings unchanged.
+- **GitHub** — Start from the latest catalog on a fresh branch and run `node submit.mjs --manifest "$URL" --update` with the new URL. Include `--app` again for Kids.
 
 If players see a stale listing, inspect [the served catalog](https://raw.githubusercontent.com/ekza-space/space-games/main/catalog.json), then open the pinned manifest and frame URLs without logging in. A missing file, redirect, digest mismatch or revoked release prevents launch. Follow [withdrawal and rollback](../README.md#withdraw-or-roll-back) to take a listing out of rotation.
 

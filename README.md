@@ -2,18 +2,22 @@
 
 [Play in Space](https://space.ekza.io/space/1#games) · [Game SDK](https://github.com/ekza-space/space-game-sdk) · [Nightshift source](https://github.com/ekza-space/nightshift) · [Submit a pull request](https://github.com/ekza-space/space-games/compare)
 
-This repository is the public review queue and catalog for independently published games. Each listing points to an exact build in the author's repository. Space reads [catalog.json](catalog.json) from `main` and runs the approved game in an isolated iframe. Publishing a new listing or updating one takes a catalog merge. Neither operation requires a Space client rebuild.
-
-| Step | Who | Result |
-| --- | --- | --- |
-| Build | Author | A self-contained game and its manifest at an immutable Git commit |
-| Submit | Author | A pull request changing one listing in `catalog.json` |
-| Review | Maintainer | Verified files, a browser playtest and a decision on that specific revision |
-| Publish | Maintainer | Merge the reviewed revision into `main`. The catalog refresh makes it discoverable at `#game/<id>`. |
+This is the public game catalog for Ekza Space. Submit a build through [Ekza Hub](https://hub.ekza.io/developers) or open a catalog pull request. Each approved listing points to an exact build in the author's public GitHub repository. Space reads [catalog.json](catalog.json) from `main` and runs the game in an isolated iframe. The listing appears in **Map → Games** on the next catalog refresh, without a Space rebuild.
 
 ## Submit a game
 
 **[Build and submit your first game](docs/first-game.md)** walks through the Starlight sample, a new listing, verification, updates and troubleshooting. [Play the first approved game](https://space.ekza.io/space/1#nightshift) or [inspect its release](https://github.com/ekza-space/nightshift/tree/v1.0.0).
+
+### Submit through Ekza Hub
+
+1. Sign in to [Game submissions](https://hub.ekza.io/developers) and select **New submission**. Download `ekza-hub.json`. This public file identifies your Hub account. Commit it at the root of your game repository **before copying the release SHA**. Keep it on the default branch and in the release commit.
+2. Push the SDK build and source. Paste a GitHub permalink to `manifest.json` pinned to that full 40-character commit SHA. Describe the game and controls. For a [learning app](#learning-apps-pilot), select **Also submit to Ekza Kids** and enter its lesson and step counts.
+3. Track the review under **My submissions**. You can withdraw a pending build. If the reviewer requests changes, read the feedback, push your fixes and select **Submit a new build**. Use the same Hub account, repository, game ID and approved course settings for updates.
+4. After publication, follow **Play in Space**. Hub records the public catalog commit. A submission alone never puts a game in front of players.
+
+### Submit through GitHub
+
+Use this route for listings already maintained through Git. It also works for a first release. Choose one route per build. Pull requests do not require `ekza-hub.json`.
 
 Use Node.js 24 and Git. The registry scripts only use Node built-ins.
 
@@ -56,7 +60,7 @@ All reviewed learning apps can appear in My lessons. Four IDs also have dedicate
 
 For the two replayable games, 999 is the cap on displayed victories. They have separate IDs, checkpoints and practice history even though they share a repository.
 
-To request Ekza Kids placement and learning features, add `app.json` in your game's repository. Use the [SDK frame bridge](https://github.com/ekza-space/space-game-sdk#learning-apps-pilot) to send a small progress summary with your save and a practice record after each completed lesson.
+Hub creates the following permission request from the two counts in the form. For a GitHub pull request, put it in `app.json` in your game repository. Use the [SDK frame bridge](https://github.com/ekza-space/space-game-sdk#learning-apps-pilot) to send a small progress summary with your save and a practice record after each completed lesson.
 
 ```json
 {
@@ -76,17 +80,21 @@ Set `units` to the number of lessons (1–1,000) and `steps` to the number of qu
 | `progress.self` | Display completed units and a short localized hint in Space |
 | `practice.append` | Record a finished attempt with its UUID, lesson slug and correct answer count |
 
-Submit from your catalog fork with the pinned manifest URL and local request file.
+For a pull request, submit from your catalog fork with the pinned manifest URL and local request file.
 
 ```sh
 node submit.mjs --manifest "$MANIFEST" --app ../my-game/app.json
 ```
 
-The script copies the validated request into the proposed catalog entry. For each new build use `--update --app ../my-game/app.json`. Omitting `--app` drops the placement and permissions on update. Changing an approved entry's permissions in place is forbidden. Document the data stored, how an earlier save is handled and the supported languages in your pull request. Never include personal data in a hint or a lesson ID. Keep the app playable with local saves only. Guest sessions and standalone previews cannot rely on cloud storage.
+The script copies the validated request into the proposed catalog entry. For each new build use `--update --app ../my-game/app.json`. Omitting `--app` drops the placement and permissions on update. Changing an approved entry's permissions in place is forbidden. Document the data stored, how an earlier save is handled and the supported languages in the review notes or pull request. Never include personal data in a hint or a lesson ID. Keep the app playable with local saves only. Guest sessions and standalone previews cannot rely on cloud storage.
 
 ## Review and publish
 
-Treat submitted code and game content as untrusted. Run the checks from a clean, trusted clone of **this registry**, using the current `main` as the baseline. Fetch the pull request as data. Leave its code unchecked out.
+Treat submitted code and game content as untrusted. Apply the checklist below to both routes.
+
+**Hub admins** open **Review queue → Review build** in [Ekza Hub](https://hub.ekza.io/developers). Check **Source** and **Test build** for the exact release. Choose **Request changes** to send feedback, or confirm the checks and select **Approve & publish**. Kids content and permissions require an extra confirmation. Hub revalidates the release and writes the listing to `main` through the configured catalog publisher. Check **Review history** for the catalog commit. If publication fails, resolve the error and retry from the queue.
+
+**GitHub maintainers** review pull requests from a trusted checkout. Run the checks from a clean, trusted clone of **this registry**, using the current `main` as the baseline. Fetch the pull request as data. Leave its code unchecked out.
 
 ```sh
 git switch main
@@ -101,17 +109,17 @@ Replace `42` with the pull request number. The review script checks that only a 
 
 - Match the author and repository to the game. Check for impersonation, misleading titles and ID reuse, including prior delistings. Check the history and asset licences.
 - Inspect source and reproduce the release in an isolated environment. Compare the digest. A matching checksum identifies bytes and says nothing about content or behaviour.
-- Open the printed preview in a clean browser profile. Test desktop and touch controls, pause, exit, saves, and behaviour without optional host features. Check content, privacy, performance and console errors.
+- Open the build preview in a clean browser profile. Test desktop and touch controls, pause, exit, saves, and behaviour without optional host features. Check content, privacy, performance and console errors.
 - For a Kids request, check age suitability, links, tracking, data minimization, save compatibility and the claimed course limits. Confirm that each requested permission is necessary. For updates, compare the old and new permissions and check that the publisher still owns the repository.
-- Request changes or approve the exact head SHA. If either the pull request or `main` changes, rerun review. A maintainer merges the approved catalog change on GitHub. Verify the printed portal link after the catalog cache refreshes.
+- For a pull request, request changes or approve the exact head SHA. If either the pull request or `main` changes, rerun review. A maintainer merges the approved catalog change on GitHub. Verify the printed portal link after the catalog cache refreshes.
 
-For a new or updated learning app, the check prints the scope and stops for explicit review. After reviewing the exact release, repeat the check using its 64-character manifest digest for `RELEASE_ID`. A full catalog audit without a candidate still works without this flag.
+For a new or updated learning app in a pull request, the check prints the scope and stops for explicit review. After reviewing the exact release, repeat the check using its 64-character manifest digest for `RELEASE_ID`. A full catalog audit without a candidate still works without this flag.
 
 ```sh
 node review.mjs --head "$head" --review-app "$RELEASE_ID"
 ```
 
-Maintainers control publication through GitHub write permissions. Keep those permissions restricted. For enforced two-person review, protect `main` in GitHub and require an independent approval after the latest push. This repository's scripts check data locally. They never merge or grant permissions.
+Restrict Hub admin access and GitHub write permissions. The local review scripts never merge or grant permissions. If branch rules require a pull request for every change, use the GitHub route. Hub publication requires permission to commit directly to `main`.
 
 ## Stage a release offline
 
@@ -127,7 +135,7 @@ For a multi-repository catalog, use `review.mjs --candidate FILE` from the trust
 
 ## Withdraw or roll back
 
-Use a separate maintainer pull request. To delist a game, remove its entry. To revoke a build, also append its full `releaseId` to `revokedReleaseIds`. A historical build may be revoked after a replacement has already shipped. Preserve existing revocations. Inspect and verify this change with `node review.mjs --head "$head" --moderate`.
+Withdraw pending Hub submissions in **My submissions**. For a published game, use a separate maintainer pull request. To delist a game, remove its entry. To revoke a build, also append its full `releaseId` to `revokedReleaseIds`. A historical build may be revoked after a replacement has already shipped. Preserve existing revocations. Inspect and verify this change with `node review.mjs --head "$head" --moderate`.
 
 To roll back to a known good, unrevoked build, submit the older pinned manifest with `--update` and review it normally. If the current build may harm players, revoke it first and then submit the good build as a fresh listing. A catalog action only affects clients that consult this registry on a subsequent load. It cannot remove published files, stop an active game or recall copies elsewhere. This catalog covers the community shelf, its game links and the Nightshift portal. Standalone previews and manually placed room experiences have a [separate loading policy](https://github.com/ekza-space/space/blob/main/docs/experiences.md).
 
