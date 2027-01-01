@@ -16,6 +16,27 @@
       "manifest": "https://raw.githubusercontent.com/ekza-space/letter-isles/0fc23e425f87452579e4b7440586a0f97509714c/published/releases/3993aaf43eb6ed12f209126628ee8768d8f7ba51edad06edb0e650a7c2ca032e/manifest.json",
       "mode": "frame",
       "listed": true
+    },
+    {
+      "id": "counting-islands",
+      "title": "Counting Islands · Острова счёта",
+      "releaseId": "0c2a10b81606276d297b0ac01ee35aba464cb44bd695eb8de7437285176df163",
+      "manifest": "https://raw.githubusercontent.com/ekza-space/counting-islands/c0f46c48b3e4aba00679e1ad0537d6f7f6bf231c/published/releases/0c2a10b81606276d297b0ac01ee35aba464cb44bd695eb8de7437285176df163/manifest.json",
+      "mode": "frame",
+      "listed": true,
+      "app": {
+        "schemaVersion": 1,
+        "placements": [
+          "kids"
+        ],
+        "permissions": [
+          "save.self",
+          "progress.self",
+          "practice.append"
+        ],
+        "units": 12,
+        "steps": 5
+      }
     }
   ],
   "revokedReleaseIds": []
