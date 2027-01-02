@@ -113,6 +113,14 @@
         "units": 12,
         "steps": 1
       }
+    },
+    {
+      "id": "birdverse",
+      "title": "BirdVerse",
+      "releaseId": "d459df14fa8c37d1fc60d193cd60227d0893d4a36f3cfe17fb7b9d2698397851",
+      "manifest": "https://raw.githubusercontent.com/bird-verse/birdverse/4b23ddb67ad5374c1cfd4def3132f5271deb771b/published/releases/d459df14fa8c37d1fc60d193cd60227d0893d4a36f3cfe17fb7b9d2698397851/manifest.json",
+      "mode": "frame",
+      "listed": true
     }
   ],
   "revokedReleaseIds": []
